@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/25 18:25:20 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/19 19:02:52 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/11/27 19:28:31 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-static int	ft_count_words(char const *str, char c)
+int	ft_count_words(char const *str, char c)
 {
 	int	i;
 	int	count;

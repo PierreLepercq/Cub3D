@@ -6,15 +6,15 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 20:34:56 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/23 20:41:20 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/11/27 19:49:23 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "utils.h"
+#include "libft.h"
 
 char	*ft_skip_spaces(char *str)
 {
-	while (*str == ' ')
+	while (ft_isspace(*str))
 		str++;
 	return (str);
 }

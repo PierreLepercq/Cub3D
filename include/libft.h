@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/03 13:12:53 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/26 19:47:10 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/11/27 19:28:58 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,5 +70,6 @@ t_list				*ft_lstmap(t_list *lst, void *(*f)(void *),
 						void (*del)(void *));
 int					ft_isspace(char c);
 void				ft_free_tab(char **tab);
+int					ft_count_words(char const *str, char c);
 
 #endif

@@ -6,7 +6,7 @@
 #    By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/08 16:18:19 by plepercq          #+#    #+#              #
-#    Updated: 2026/11/25 16:24:51 by llepesqu         ###   ########.fr        #
+#    Updated: 2026/12/01 20:45:10 by llepesqu         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -79,7 +79,7 @@ test: fclean $(NAME)
 	# @valgrind -q $(CMD_TEST) 2>&1 | tee $(LOG_FILE)
 	$(CMD_TEST)
 
-unit: $(MLX_DIR) $(NAME)
+unit: $(MLX_DIR) $(NAME) 
 	$(CC) tests/main.c $(CFLAGS) -g $(INCS) -o $(UNIT_TEST) $(filter-out $(DIR_OBJ)/main.o, $(OBJS)) $(LINKS)
 	@echo -e "- ${_CYAN}link ${_WHITE}: ${_GREEN}OK${_END}\n"
 	@echo -e "> ${_GREEN}Program name ${_WHITE}: ${_BOLD}$(UNIT_TEST)${_END}\n"

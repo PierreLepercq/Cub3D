@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/16 13:46:58 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/26 21:09:54 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/01 22:24:09 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,174 +26,166 @@ int check_extension(char *file)
 	return (SUCCESS);
 }
 
-int parse_identifier(char *line, t_params *params)
+bool get_index(const char **id, char *ptr, int nb_elem, int *index)
+{
+	int i;
+	int len;
+	
+	i = 0;
+	ptr = ft_skip_spaces(ptr);
+	while (i < nb_elem)
+	{	
+		len = ft_strlen(id[i]);
+		if (!ft_strncmp(ptr, id[i], len) && ft_isspace(*(ptr + len)))
+		{
+			*index = i;
+			return (SUCCESS);
+		}
+		i++;
+	}
+	return (FAILURE);
+}
+
+int parse_identifier(char *line, t_params *params, int index)
+{
+	line = ft_skip_spaces(line);
+	if (!params->walls[index].path)
+	{
+		params->walls[index].path = ft_strtrim(line, " \t\n");
+		return (SUCCESS);
+	}
+	else
+	{
+		ft_error("param has already been assigned.");
+		return (FAILURE);
+	}
+}
+
+int check_digits(char *ptr)
+{
+	unsigned int i;
+
+	i = 0;
+	while (ft_isdigit(ptr[i]) || ptr[i] == ',')
+		i++;
+	if (*ft_skip_spaces(ptr+i))
+		return (FAILURE);
+	return (SUCCESS);
+}
+
+int check_rgb_format(char **tab)
+{
+	int i;
+	int tmp;
+
+	i = 0;
+	while (tab[i])
+	{
+		tmp = ft_atoi(tab[i]);
+		if (tmp < 0 || tmp > 255)
+			return (FAILURE);
+		i++;
+	}
+	return (SUCCESS);
+}
+
+int parse_color(char *line, t_params *params, int index)
+{
+	char **tmp;
+
+	if (params->color_set[index])
+	{
+		ft_error("param has already been assigned.");
+		return (FAILURE);
+	}
+	line = ft_skip_spaces(line);
+	if (!check_digits(line))
+		return (ft_error("Not a rgb format: colors must be hexadecimal"));
+	if (ft_count_words(line, ',') != 3)
+		return (ft_error("Not a rgb format: more or less than 3 colors specified"));
+	tmp = ft_split(line, ',');
+	if (!tmp)
+		return (ft_error("split failed"));
+	if (!check_rgb_format(tmp))
+		return (ft_error("Not a rgb format: must be {[0;255],[0;255],[0;255]}"));
+	params->colors[index] = argb(0, (unsigned char)ft_atoi(tmp[0]), (unsigned char)ft_atoi(tmp[1]), (unsigned char)ft_atoi(tmp[2]));
+	params->color_set[index] = true;
+	ft_free_tab(tmp);
+	return (SUCCESS);
+}
+
+bool parse_line(char *ptr, t_params *params)
 {
 	static const char *id[ID_COUNT] = {"NO", "SO", "WE", "EA"};
-	char *ptr;
-	int j;
+	static const char *colors[COLOR_COUNT] = {"F", "C"};
+	int index;
 
-	ptr = ft_skip_spaces(line);
-	j = 0;
-	while (j < ID_COUNT)
-	{	
-		if (!ft_strncmp(ptr, id[j], ft_strlen(id[j])) && ft_isspace(*(ptr + ft_strlen(id[j]))))
-		{
-			if (!params->walls[j].path)
-			{
-				params->walls[j].path = ft_strtrim(ptr + ft_strlen(id[j]), " \t\n");
-				return (SUCCESS);
-			}
-			else
-			{
-				ft_error((char *)id[j]);
-				ft_putendl_fd("has already been assigned.", STDERR_FILENO);
-				return (FAILURE);
-			}
-		}
-		j++;
-	}
-	return (FAILURE);
+	if (get_index(id, ptr, ID_COUNT, &index))
+		parse_identifier(ptr + ft_strlen(id[index]), params, index);
+	else if (get_index(colors, ptr, COLOR_COUNT, &index))
+		parse_color(ptr + ft_strlen(colors[index]), params, index);
+	else
+		return (FAILURE);
+	return (SUCCESS);
 }
 
-int parse_color(char *line, t_params *params)
+bool check_params(t_params *params)
 {
-	static const char *colors[COLOR_COUNT] = {"F", "C"};
-	bool set[COLOR_COUNT];
-	char *ptr;
-	char **tmp;
-	int j;
 	int i;
 
-	ptr = ft_skip_spaces(line);
-	j = 0;
-	while (j < COLOR_COUNT)
-	{	
-		if (!ft_strncmp(ptr, colors[j], ft_strlen(colors[j])) && ft_isspace(*(ptr + ft_strlen(colors[j]))))
-		{
-			if (!set[j])
-			{
-				set[j] = 1;
-				ptr = ft_skip_spaces(ptr + ft_strlen(colors[j]));
-				tmp = ft_split(ptr, ',');
-				i = 0;
-				while (tmp[i])
-					i++;
-				if (i > 2)
-				{
-					ft_error((char *)colors[j]);
-					ft_putendl_fd("color format is non-rgb", STDERR_FILENO);
-					return (FAILURE);
-				}
-				params->colors->r = ft_atoi(tmp[0]);
-				params->colors->g = ft_atoi(tmp[1]);
-				params->colors->b = ft_atoi(tmp[2]);
-				return (SUCCESS);
-			}
-			else
-			{
-				ft_error((char *)colors[j]);
-				ft_putendl_fd("colors have already been assigned.", STDERR_FILENO);
-				return (FAILURE);
-			}
-		}
-		j++;
+	i = 0;
+	while (i < COLOR_COUNT)
+	{
+		if (!params->color_set[i])
+			return (FAILURE);
+		i++;
 	}
-	return (FAILURE);
+	i = 0;
+	while (i < ID_COUNT)
+	{
+		if (!params->walls[i].path)
+			return (FAILURE);
+		i++;
+	}
+	return (SUCCESS);
 }
 
-// char **open_file(char *file, t_params *params)
-// {
-// 	char *line;
-// 	int fd;
-// 	int j;
+char *parse_elements(int fd, t_params *params)
+{
+	char *line;
+	char *ptr;
 	
-// 	ft_bzero(params, sizeof(params));
-// 	fd = open(file, O_RDONLY);
-// 	ft_puterror(fd < 0, strerror(errno));
-// 	while (1)
-// 	{
-// 		line = get_next_line(fd);
-// 		if (!line)
-// 			break;
-// 		free(line);
-// 		//ft_puterror(true, "Wrong identifier parameters");
-// 	}
-// 	close(fd);
-// }
+	while (1)
+	{
+		line = get_next_line(fd);
+		if (!line)
+			break;
+		ptr = ft_skip_spaces(line);
+		if (*ptr == '\n')
+		{
+			free(line);
+			continue;
+		}
+		if (parse_line(ptr, params))
+		{
+			free(line);
+			continue;
+		}
+		if (check_params(params))
+			return (line);
+		free(line);
+	}
+	return (NULL);
+}
 
-// void parsing_wrapper(int nb, char *file)
-// {
-// 	int fd;
+void parse_file(char *file, t_params *params)
+{
+	int fd;
 	
-// 	fd = 0;
-// 	ft_puterror(nb != 2, "Incorrect number of arguments (expected 2)\nUsage : ./cub3D scene_description_file.cub");
-// 	ft_puterror(!check_extension(file), "Incorrect file\nUsage : ./cub3D scene_description_file.cub");
-// 	fd = open_file(file);
-// 	get_next_line(fd);	
-// }
-
-// ------------------------------------
-
-// int	load_params_failed(char *game_file)
-// {
-// 	ft_error("Failed to load game parameters from file : ");
-// 	ft_putstr_fd(2, game_file);
-// 	ft_putstr_fd(2, "\n");
-// 	return (2);
-// }
-
-// int	load_map(char *line)
-// {
-// 	(void)line;
-// 	return (SUCCESS);
-// }
-
-// int	load_color(char *line)
-// {
-// 	(void)line;
-// 	return (SUCCESS);
-// }
-
-// int	load_texture(char *line)
-// {
-// 	(void)line;
-// 	return (SUCCESS);
-// }
-
-
-// void	count_lines(int fd, t_game *game)
-// {
-// 	int		i;
-// 	char	*line;
-
-// 	i = 0;
-// 	line = get_next_line(fd);
-// 	while (line != NULL)
-// 	{
-// 		i++;
-// 		free(line);
-// 		line = get_next_line(fd);
-// 	}
-// 	game->height = i;
-// }
-
-// void	read_map(int fd, t_game *game)
-// {
-// 	char	*line;
-// 	int		i;
-
-// 	i = 0;
-// 	line = get_next_line(fd);
-// 	while (line != NULL)
-// 	{
-// 		game->map[i] = ft_strtrim(line, "\n");
-// 		ft_puterror(!game->map[i], "Memory allocation failed");
-// 		free(line);
-// 		line = get_next_line(fd);
-// 		i++;
-// 	}
-// 	game->map[i] = NULL;
-// 	game->width = ft_strlen(game->map[0]);
-// }
-
-// ------------------------------------
+	ft_bzero(params, sizeof(params));
+	fd = open(file, O_RDONLY);
+	ft_puterror(fd < 0, strerror(errno));
+	if (!parse_elements(fd, params))
+		ft_error("Parsing problem");
+	close(fd);
+}
