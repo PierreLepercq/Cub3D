@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/02 20:38:58 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/05 19:00:47 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,7 @@
 # include "draw.h"
 # include "time_utils.h"
 # include "parsing.h"
+#include "error.h"
 
 # define SUCCESS			1
 # define FAILURE			0
@@ -76,7 +77,7 @@
 
 // }	t_params;
 
-enum e_Identifier {
+enum e_identifier {
     NO, // vaut 0 par défaut
     SO,  // vaut 1
     WE,   // vaut 2
@@ -84,7 +85,7 @@ enum e_Identifier {
 	ID_COUNT
 };
 
-enum e_Surfaces {
+enum e_surfaces {
 	F,
 	C,
 	COLOR_COUNT

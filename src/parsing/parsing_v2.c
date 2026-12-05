@@ -6,11 +6,12 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/16 13:46:58 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/03 23:03:16 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/05 21:36:35 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "cub3D.h"
+#include "parsing.h"
 
 bool check_extension(char *file)
 {
@@ -158,144 +159,131 @@ bool check_params(t_params *params)
 	return (SUCCESS);
 }
 
-int count_lines(char *file)
+int count_until_eof(int fd)
 {
 	char *line;
+	int i;
+	
+	i = 0;
+	while(1)
+	{
+		errno = 0;
+		line = get_next_line(fd);
+		if (!line)
+		{
+			if (errno)
+				i = -1;
+			break;
+		}
+		i++;
+		free(line);
+	}
+	return (i);
+}
+
+int count_lines(char *file)
+{
 	int fd;
 	int i;
 
 	fd = open(file, O_RDONLY);
 	if(fd < 0)
 		return (-1);
-	i = 0;
-	while(1)
-	{
-		line = get_next_line(fd);
-		if (!line)
-			break;
-		i++;
-		free(line);
-	}
+	i = count_until_eof(fd);
 	close(fd);
 	return (i);
 }
 
-char **file_to_tab(char *file)
+enum e_error expect_eof(int fd)
 {
-	char **lines;
-	int n;
-	int i;
-	int fd;
+	char *line;
 	
-	n = count_lines(file);
-	if(n < 0)
+	errno = 0;
+	line = get_next_line(fd);
+	if (line)
 	{
-		ft_error(strerror(errno));
-		return (NULL);
+		free(line);
+		if (count_until_eof(fd) == -1)
+			return (ERR_SYS);
+		return (ERR_FILE);
 	}
-    lines = malloc(sizeof(char *) * (n + 1));
-	if (!lines)
-	{
-		ft_error("malloc error");
-		return (NULL);
-	}
-	fd = open(file, O_RDONLY);
-	if(fd < 0)
-	{
-		free(lines);
-		ft_error(strerror(errno));
-		return (NULL);
-	}
+	if (errno)
+		return (ERR_SYS);
+	return (ERR_NONE);
+}
+
+enum e_error fill_lines(int fd, char **lines, int n)
+{
+	int i;
+
 	i = 0;
 	while (i < n)
 	{
+		errno = 0;
 		lines[i] = get_next_line(fd);
 		if (!lines[i])
 		{
-			ft_free_tab(lines);
-			ft_error("gnl error");
-			lines = NULL;
-			break;
+			if (errno)
+				return (ERR_SYS);
+			return (ERR_FILE);
 		}
 		i++;
 	}
-	if (lines)
-	{
-		lines[i] = get_next_line(fd); // NULL si fichier intact
-		if (lines[i]) // check si fichier intact
-		{
-			ft_error("File has grown");
-			free(lines[i]);
-			lines[i] = NULL;
-			ft_free_tab(lines);
-			lines = NULL;
-		}
-	}
-	close(fd);
-	return (lines);
-	
+	lines[i] = NULL;
+	return (expect_eof(fd));
 }
 
-// logique bonne mais moyen de prendre dans l'autre sens et d'avoir 1 seul free et donc 0 continue ?
-char *parse_elements(int fd, t_params *params)
+enum e_error file_to_tab(char *file, char ***file_data)
 {
-    char **lines;
-	char *line;
-	char *ptr;
-
-	while (1)
-	{
-		lines[i] = get_next_line(fd);
-		if (!line)
-			break;
-		ptr = ft_skip_spaces(line);
-		if (*ptr == '\0')
-		{
-			free(line);
-			continue;
-		}
-		if (parse_line(ptr, params))
-		{
-			free(line);
-			continue;
-		}
-		if (check_params(params))
-			return (line);
-		else
-		{
-			free(line);
-			ft_error("Unknown argument");
-			return (NULL);
-		}
-	}
-	return (NULL);
-}
-
-bool parse_file(char *file, t_params *params)
-{
+	int n;
 	int fd;
-	char **lines;
-	
-	ft_bzero(params, sizeof(*params));
+	enum e_error err;
+
+	*file_data = NULL;
+	n = count_lines(file);
+	if (n == -1)
+		return (ERR_SYS);
+	if (n == 0)
+		return (ERR_EMPTY);
+	*file_data = malloc(sizeof(char *) * (n + 1));
+	if (!*file_data)
+		return (ERR_SYS);
 	fd = open(file, O_RDONLY);
-	ft_puterror(fd < 0, strerror(errno));
-	lines = file_to_tab(fd);
+	if (fd < 0)
+		return (ERR_SYS);
+	err = fill_lines(fd, *file_data, n);
 	close(fd);
-	if (!lines)
-		return(ft_error("Failed to process file"));
-	
-	return (SUCCESS);
+	if (err)
+	{
+		ft_free_tab(*file_data);
+		*file_data = NULL;
+	}
+	return (err);
 }
 
-//   - count_lines(file) : ouvre, compte, ferme, et renvoie n, ou -1 si l'open échoue. Elle n'alloue rien et ne garde rien.
-//   - fill_lines(fd, lines, n) : fait n appels à GNL puis l'appel n+1, qui doit renvoyer NULL. Elle ne fait ni open, ni close, ni
-//     free du tableau, et renvoie juste SUCCESS ou FAILURE.
-//   - Le contrat de fill_lines en cas d'échec : elle laisse lines terminé par NULL, en libérant sa propre ligne en trop si elle en a
-//     lu une, pour que l'appelant puisse appeler ft_free_tab sans rien savoir de ce qui s'est passé.
-//   - file_to_tab(file) : appelle count_lines, refuse n == 0, fait le malloc, l'open, fill_lines, puis le close. Si fill_lines
-//     échoue, elle libère lines et renvoie NULL.
-//   - Ce que ça change : le close vient juste après fill_lines, quel que soit le résultat. Le fd n'est géré qu'à un seul endroit, et
-//     il n'y a plus besoin du break ni de la mise à NULL pour s'en souvenir.
+enum e_error parse_elements(t_parsing *data)
+{
+	// agit sur data->lines[i] tant que not_map()
+	// 	if (!*ft_skip_spaces(lines[i]))
+			// continue/break;
+	// 	- si qqch -> id de ce param valid ? -> param deja rempli ? -> argument du param valid ?
+	// check_params
+	// if (!lines[i])
+	// 	return (ERR_NO_MAP);
+	// set data->map_line = i;
+
+	// return any error along the way nettoyage dans l'appelant
+}
+
+enum e_error parse_file(char *file, t_parsing *data) // le premier, il va aller dans main
+{
+	enum e_error err;
+	
+	err = file_to_tab(file, &data->lines);
+	if (!err)
+		err = parse_elements(data);
+	return (err);
+}
 
 //   - parse_file n'est plus à jour : elle ouvre encore un fd et le passe à file_to_tab, qui attend maintenant un nom de fichier. Il
 //     faut aussi retirer l'open, le close et le ft_puterror.
