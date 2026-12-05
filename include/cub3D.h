@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/01 22:21:15 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/02 20:38:58 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,7 +76,7 @@
 
 // }	t_params;
 
-enum Identifier {
+enum e_Identifier {
     NO, // vaut 0 par défaut
     SO,  // vaut 1
     WE,   // vaut 2
@@ -84,7 +84,7 @@ enum Identifier {
 	ID_COUNT
 };
 
-enum Surfaces {
+enum e_Surfaces {
 	F,
 	C,
 	COLOR_COUNT
