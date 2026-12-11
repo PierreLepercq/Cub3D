@@ -6,12 +6,11 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/16 13:46:58 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/03 22:03:49 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/11 17:44:27 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "cub3D.h"
-
 
 bool check_extension(char *file)
 {
@@ -26,46 +25,45 @@ bool check_extension(char *file)
 	return (SUCCESS);
 }
 
-bool get_index(const char **id, char *ptr, int nb_elem, int *index)
+int get_index(char **ptr)
 {
 	int i;
 	int len;
+	static const char *id[ID_COUNT + COLOR_COUNT] = {"NO", "SO", "WE", "EA", "F", "C"};
 	
 	i = 0;
-	while (i < nb_elem)
+	while (i < (ID_COUNT + COLOR_COUNT))
 	{	
 		len = ft_strlen(id[i]);
-		if (!ft_strncmp(ptr, id[i], len) && ft_isspace(*(ptr + len)))
+		if (!ft_strncmp(*ptr, id[i], len) && ft_isspace(*(*ptr + len)))
 		{
-			*index = i;
-			return (SUCCESS);
+			*ptr += len;
+			return (i);
 		}
 		i++;
 	}
-	return (FAILURE);
+	return (-1);
 }
 
-bool parse_identifier(char *line, t_params *params, int index)
+enum e_error parse_identifier(char *line, t_params *params, int index)
 {
 	char *tmp;
 	
-	line = ft_skip_spaces(line);
 	if (!params->walls[index].path)
 	{
 		tmp = ft_strtrim(line, " \t\n");
+		if (!tmp)
+			return (ERR_SYS);
 		if (*tmp == '\0')
 		{
 			free(tmp);
-			return (ft_error("Empty path"));
+			return (ERR_EMPTY_PATH);
 		}
 		params->walls[index].path = tmp;
-		return (SUCCESS);
+		return (ERR_NONE);
 	}
 	else
-	{
-		ft_error("param has already been assigned.");
-		return (FAILURE);
-	}
+		return (ERR_DOUBLE);
 }
 
 bool check_digits(char *ptr)
@@ -96,46 +94,36 @@ bool check_rgb_format(char **tab)
 	return (SUCCESS);
 }
 
-bool parse_color(char *line, t_params *params, int index)
+enum e_error parse_color(char *line, t_params *params, int index)
 {
 	char **tmp;
 
 	if (params->color_set[index])
-	{
-		ft_error("param has already been assigned.");
-		return (FAILURE);
-	}
+		return (ERR_DOUBLE);
 	line = ft_skip_spaces(line);
 	if (!check_digits(line))
-		return (ft_error("Not a rgb format: colors must be decimal"));
+		return (ERR_COL_1);
 	if (ft_count_words(line, ',') != 3)
-		return (ft_error("Not a rgb format: more or less than 3 colors specified"));
+		return (ERR_COL_2);
 	tmp = ft_split(line, ',');
 	if (!tmp)
-		return (ft_error("split failed"));
+		return (ERR_SYS);
 	if (!check_rgb_format(tmp))
 	{
 		ft_free_tab(tmp);
-		return (ft_error("Not a rgb format: must be {[0;255],[0;255],[0;255]}"));
+		return (ERR_COL_3);
 	}
 	params->colors[index] = argb(0, (unsigned char)ft_atoi(tmp[0]), (unsigned char)ft_atoi(tmp[1]), (unsigned char)ft_atoi(tmp[2]));
 	params->color_set[index] = true;
 	ft_free_tab(tmp);
-	return (SUCCESS);
+	return (ERR_NONE);
 }
 
-bool parse_line(char *ptr, t_params *params)
+enum e_error parse_line(char *line, t_params *params, int index)
 {
-	static const char *id[ID_COUNT] = {"NO", "SO", "WE", "EA"};
-	static const char *colors[COLOR_COUNT] = {"F", "C"};
-	int index;
-
-	if (get_index(id, ptr, ID_COUNT, &index))
-		return(parse_identifier(ptr + ft_strlen(id[index]), params, index));
-	else if (get_index(colors, ptr, COLOR_COUNT, &index))
-		return(parse_color(ptr + ft_strlen(colors[index]), params, index));
-	else
-		return (FAILURE);
+	if (index < ID_COUNT)
+		return (parse_identifier(line, params, index));
+	return(parse_color(line, params, index - ID_COUNT));
 }
 
 bool check_params(t_params *params)
@@ -159,64 +147,183 @@ bool check_params(t_params *params)
 	return (SUCCESS);
 }
 
-// logique bonne mais moyen de prendre dans l'autre sens et d'avoir 1 seul free et donc 0 continue ?
-char *parse_elements(int fd, t_params *params)
+int count_until_eof(int fd)
 {
 	char *line;
-	char *ptr;
+	int i;
 	
-	while (1)
+	i = 0;
+	while(1)
 	{
+		errno = 0;
 		line = get_next_line(fd);
 		if (!line)
+		{
+			if (errno)
+				i = -1;
 			break;
-		ptr = ft_skip_spaces(line);
-		if (*ptr == '\0')
-		{
-			free(line);
-			continue;
 		}
-		if (parse_line(ptr, params))
-		{
-			free(line);
-			continue;
-		}
-		if (check_params(params))
-			return (line);
-		else
-		{
-			free(line);
-			ft_error("Unknown argument");
-			return (NULL);
-		}
+		i++;
+		free(line);
 	}
-	return (NULL);
+	return (i);
 }
 
-bool parse_file(char *file, t_params *params)
+int count_lines(char *file)
 {
 	int fd;
-	bool process;
-	
-	ft_bzero(params, sizeof(*params));
+	int i;
+
 	fd = open(file, O_RDONLY);
-	ft_puterror(fd < 0, strerror(errno));
-	process = parse_elements(fd, params);
+	if(fd < 0)
+		return (-1);
+	i = count_until_eof(fd);
 	close(fd);
-	if (!process)
-		return(ft_error("Parsing problem"));
-	return (SUCCESS);
+	return (i);
 }
 
-// 1. Lire : GNL jusqu'à NULL pour remplir un char **lines, puis close. Plus de problème de stash, et le fichier entier est en
-//      mémoire.
-//   2. En-tête : avec un compteur, les lignes non vides doivent être des éléments valides jusqu'à 6 lus. Un seul tableau
-//      d'identifiants, et l'index que tu obtiens donne ton i de début de map.
-//   3. Extraire la map : de lines[i] jusqu'à la fin. Tu refuses toute ligne vide au milieu et tout caractère hors de 01NSEW et
-//      espace, et tu vérifies qu'il y a exactement un joueur.
-//   4. Rendre la map rectangulaire : complète chaque ligne avec des espaces jusqu'à la largeur maximale. L'étape suivante ne sortira
-//      jamais des bornes.
-//   5. Vérifier que la map est fermée : chaque case 0 ou joueur ne doit avoir aucun voisin (haut, bas, gauche, droite) qui soit un
-//      espace ou le bord. C'est plus simple qu'un flood fill et ça ne demande pas de récursion.
-//   6. Libérer une seule fois : lines et params sont dans une même struct, et une seule fonction de nettoyage sert au cas d'erreur
-//      comme au cas normal.
+enum e_error expect_eof(int fd)
+{
+	char *line;
+	
+	errno = 0;
+	line = get_next_line(fd);
+	if (line)
+	{
+		free(line);
+		if (count_until_eof(fd) == -1)
+			return (ERR_SYS);
+		return (ERR_FILE);
+	}
+	if (errno)
+		return (ERR_SYS);
+	return (ERR_NONE);
+}
+
+enum e_error fill_lines(int fd, char **lines, int n)
+{
+	int i;
+
+	i = 0;
+	while (i < n)
+	{
+		errno = 0;
+		lines[i] = get_next_line(fd);
+		if (!lines[i])
+		{
+			if (errno)
+				return (ERR_SYS);
+			return (ERR_FILE);
+		}
+		i++;
+	}
+	lines[i] = NULL;
+	return (expect_eof(fd));
+}
+
+enum e_error file_to_tab(char *file, char ***file_data)
+{
+	int n;
+	int fd;
+	enum e_error err;
+
+	*file_data = NULL;
+	n = count_lines(file);
+	if (n == -1)
+		return (ERR_SYS);
+	if (n == 0)
+		return (ERR_EMPTY);
+	*file_data = malloc(sizeof(char *) * (n + 1));
+	if (!*file_data)
+		return (ERR_SYS);
+	fd = open(file, O_RDONLY);
+	if (fd < 0)
+	{
+		free(*file_data);
+		*file_data = NULL;
+		return (ERR_SYS);
+	}
+	err = fill_lines(fd, *file_data, n);
+	close(fd);
+	return (err);
+}
+
+bool is_map(char *line)
+{
+	line = ft_skip_spaces(line);
+	return(*line == '1');
+}
+
+bool check_double(t_params *params, int index)
+{
+	if (index >= ID_COUNT)
+		return (params->color_set[index - ID_COUNT]);
+	return (params->walls[index].path != NULL);
+}
+
+enum e_error parse_elements(t_parsing *data)
+{
+	int index;
+	char *line;
+	enum e_error err;
+
+
+	while(data->lines[data->map_line] && !is_map(data->lines[data->map_line]))
+	{
+		
+		line = ft_skip_spaces(data->lines[data->map_line]);
+		if (!*line)
+		{
+			data->map_line++;
+			continue;
+		}
+		index = get_index(&line);
+		if (index < 0)
+			return (ERR_UNKN);
+		if (check_double(&data->params, index))
+			return (ERR_DOUBLE);
+		err = parse_line(line, &data->params, index);
+		if (err)
+			return (err);
+		data->map_line++;
+	}
+	if (!data->lines[data->map_line])
+		return (ERR_NO_MAP);
+	if (!check_params(&data->params))
+		return (ERR_NO_PARAM);
+	return (ERR_NONE);
+}
+
+enum e_error parse_map(t_parsing *data)
+{
+	int i;
+	int map_len;
+
+	map_len = 0;
+	while(data->lines[data->map_line + (map_len++)]);
+	i = 0;
+	data->params.map = malloc(sizeof(char *) * (map_len + 1));
+	if (!data->params.map)
+		return (ERR_SYS);
+	while(data->lines[data->map_line + i])// i < map_len
+	{
+		data->params.map[i] = ft_strtrim(data->lines[data->map_line + i], "\n");
+		if (!data->params.map[i])
+			return (ERR_SYS);
+		i++;
+	}
+	data->params.map[i] = NULL;
+	return (ERR_NONE);
+}
+
+enum e_error parse_file(char *file, t_parsing *data)
+{
+	enum e_error err;
+	
+	err = file_to_tab(file, &data->lines);
+	if (!err)
+		err = parse_elements(data);
+	if (!err)
+		err = parse_map(data);
+	return (err);
+}

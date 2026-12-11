@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/19 20:33:50 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/02 20:23:22 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/09 20:53:24 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,4 +29,9 @@ void	ft_puterror(int condition, char *msg)
 		ft_putstr_fd("\n", STDERR_FILENO);
 		exit(1);
 	}
+}
+
+void print_error(enum e_error)
+{
+	printf("print_error\n");
 }

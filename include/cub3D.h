@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/05 19:00:47 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/09 21:14:49 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,37 +76,6 @@
 // 	char	*wall_e;
 
 // }	t_params;
-
-enum e_identifier {
-    NO, // vaut 0 par défaut
-    SO,  // vaut 1
-    WE,   // vaut 2
-	EA,
-	ID_COUNT
-};
-
-enum e_surfaces {
-	F,
-	C,
-	COLOR_COUNT
-};
-
-typedef struct s_texture
-{
-	char		*path;
-	void		*img;
-	int			height;
-	int			width;
-}				t_texture;
-
-typedef struct s_params
-{
-	char		**map;
-	t_color		colors[COLOR_COUNT];
-	t_texture	walls[ID_COUNT];
-	bool		color_set[COLOR_COUNT];
-
-}	t_params;
 
 typedef struct s_player
 {

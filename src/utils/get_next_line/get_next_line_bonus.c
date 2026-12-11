@@ -6,23 +6,23 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/18 10:38:32 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/25 16:08:21 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/09 21:07:20 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line_bonus.h"
 
-// size_t	ft_strlen(const char *str)
-// {
-// 	size_t	i;
+size_t	ft_strlengnl(const char *str)
+{
+	size_t	i;
 
-// 	if (!str)
-// 		return (0);
-// 	i = 0;
-// 	while (str[i])
-// 		i++;
-// 	return (i);
-// }
+	if (!str)
+		return (0);
+	i = 0;
+	while (str[i])
+		i++;
+	return (i);
+}
 
 void	update_stash(char **stash, char *buf, int size)
 {
@@ -45,7 +45,7 @@ char	*extract_line(char **stash, int index)
 
 	if (index == -1)
 	{
-		line = ft_strndup(*stash, ft_strlen(*stash));
+		line = ft_strndup(*stash, ft_strlengnl(*stash));
 		free(*stash);
 		*stash = NULL;
 	}
@@ -55,7 +55,7 @@ char	*extract_line(char **stash, int index)
 		if (*stash && !line)
 			return (free(*stash), *stash = NULL, NULL);
 		if ((*stash)[index + 1] != '\0')
-			tmp = ft_strndup(*stash + index + 1, ft_strlen(*stash) - index - 1);
+			tmp = ft_strndup(*stash + index + 1, ft_strlengnl(*stash) - index - 1);
 		else
 			tmp = NULL;
 		free(*stash);

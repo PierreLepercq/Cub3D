@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 17:10:13 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/05 21:13:55 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/11 17:45:09 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,38 @@
 
 #include "libft.h"
 #include "get_next_line_bonus.h"
+#include "error.h"
 
-typedef struct s_params t_params;
+enum e_identifier {
+    NO, // vaut 0 par défaut
+    SO,  // vaut 1
+    WE,   // vaut 2
+	EA,
+	ID_COUNT
+};
+
+enum e_surfaces {
+	F,
+	C,
+	COLOR_COUNT
+};
+
+typedef struct s_texture
+{
+	char		*path;
+	void		*img;
+	int			height;
+	int			width;
+}				t_texture;
+
+typedef struct s_params
+{
+	char		**map;
+	t_color		colors[COLOR_COUNT];
+	t_texture	walls[ID_COUNT];
+	bool		color_set[COLOR_COUNT];
+
+}	t_params;
 
 typedef struct s_parsing
 {
@@ -25,17 +55,6 @@ typedef struct s_parsing
     int map_line;
 } t_parsing;
 
-
-// bool check_extension(char *file);
-// bool check_digits(char *ptr);
-// bool check_rgb_format(char **tab);
-// bool check_params(t_params *params);
-
-
-// bool parse_identifier(char *line, t_params *params, int index);
-// bool parse_color(char *line, t_params *params, int index);
-// bool parse_line(char *ptr, t_params *params);
-// bool parse_file(char *file, t_params *params);
-
+enum e_error parse_file(char *file, t_parsing *data);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/11/26 19:27:35 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/11 17:58:44 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ void	draw_map(t_game *g)
 		while (px.x <= WIN_WIDTH)
 		{
 			ch = (int)(px.y / 100) * (WIN_WIDTH / 100) + (int)(px.x / 100);
-			if (MAP[ch] == '1')
+			if (g->params.map[0][ch] == '1')
 				draw_pixel(g->frame, px, argb(100, 255, 255, 255)); 
 			px.x++;
 		}
@@ -409,16 +409,15 @@ int	mlx_window_init(t_game *game)
 	return (SUCCESS);
 }
 
-int	game_init(t_game *game, char *file_path)
+enum e_error game_init(t_game *game, t_parsing *data)
 {
-	(void)file_path;
 	ft_bzero(game, sizeof(t_game));
 	game->mlx = mlx_init();
 	if (!game->mlx)
-		return (ft_error("mlx initialization failed\n"));
+		return (ERR_MLX);
 	game->player.pos = vec2(4, 4);
 	game->player.angle = -90;
-	//game->map = ft_split(MAP);
+	game->params = data->params;
 	return (mlx_window_init(game));
 }
 
@@ -443,15 +442,20 @@ int	game_launch(t_game *game)
 
 int	main(int argc, char **argv)
 {
+	t_parsing data;
 	t_game		game;
+	enum e_error err;
 
 	(void)argc;
 	//if (argc != 2)
 	//	return (wrong_arg_count(argc));
 	//if (!load_game_params(g, argv[1]))
 	//	return (load_params_failed(argv[1]));
-
-	if (game_init(&game, argv[1]))
+    ft_bzero(&data, sizeof(data));
+	err = parse_file(argv[1], &data);
+	if (err)
+		return (0);
+	if (game_init(&game, &data))
 	{
 		//get_next_hit(vec2f(0, 0), vec2f(1, 2));
 		game_launch(&game);

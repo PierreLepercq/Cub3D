@@ -6,7 +6,7 @@
 #    By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/08 16:18:19 by plepercq          #+#    #+#              #
-#    Updated: 2026/12/01 20:45:10 by llepesqu         ###   ########.fr        #
+#    Updated: 2026/12/09 20:57:46 by llepesqu         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -85,7 +85,7 @@ unit: $(MLX_DIR) $(NAME)
 	@echo -e "> ${_GREEN}Program name ${_WHITE}: ${_BOLD}$(UNIT_TEST)${_END}\n"
 	@echo -e "- ${_BOLD}${_PURPLE}Unit test ${_END}: $(CMD_UNIT)"
 	@$(RM) -f vgcore.*
-	# @valgrind -q $(CMD_UNIT) 2>&1 | tee $(LOG_FILE)
+	@valgrind -q $(CMD_UNIT) 2>&1 | tee $(LOG_FILE)
 	$(CMD_UNIT)
 
 
