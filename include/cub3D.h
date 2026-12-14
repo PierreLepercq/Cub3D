@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/09 21:14:49 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/14 20:10:56 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,6 +98,7 @@ typedef struct s_game
 	void		*mlx;
 	void		*mlx_win;
 	int			win;
+	int			debug_scale;
 	t_params	params;
 	t_player	player;
 	t_frame		frame;

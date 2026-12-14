@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 17:10:13 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/11 17:45:09 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/14 19:47:46 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,9 +39,18 @@ typedef struct s_texture
 	int			width;
 }				t_texture;
 
-typedef struct s_params
+typedef struct s_map
 {
 	char		**map;
+	int			map_width;
+	int			map_height;
+}				t_map;
+
+typedef struct s_params
+{
+	char		**map; // possible t_map
+	int			map_width;
+	int			map_height;
 	t_color		colors[COLOR_COUNT];
 	t_texture	walls[ID_COUNT];
 	bool		color_set[COLOR_COUNT];

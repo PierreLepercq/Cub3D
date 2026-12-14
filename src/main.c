@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/11 17:58:44 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/14 21:12:32 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,32 +59,30 @@ void	rotate(t_game *g, int angle)
 
 void	draw_map(t_game *g)
 {
-	int		ch;
 	t_vec2	px;
 
 	px = vec2(0, 0);
-	while (px.y <= WIN_HEIGHT)
+	while (px.y < (g->params.map_height * g->debug_scale))
 	{
 		px.x = 0;
-		while (px.x <= WIN_WIDTH)
+		while (px.x < (g->params.map_width * g->debug_scale))
 		{
-			ch = (int)(px.y / 100) * (WIN_WIDTH / 100) + (int)(px.x / 100);
-			if (g->params.map[0][ch] == '1')
-				draw_pixel(g->frame, px, argb(100, 255, 255, 255)); 
+			if (g->params.map[(int)(px.y / g->debug_scale)][(int)(px.x / g->debug_scale)] == '1')
+				draw_pixel(g->frame, px, argb(100, 255, 255, 255));
 			px.x++;
 		}
 		px.y++;
 	}
-	px = vec2(100, 100);
-	while (px.y <= WIN_HEIGHT)
+	px = vec2(g->debug_scale, g->debug_scale);
+	while (px.y < (g->params.map_height * g->debug_scale))
 	{
-		draw_line(g->frame, vec2(0, px.y), vec2(WIN_WIDTH, px.y), argb(0, 55, 55, 55));
-		px.y += 100;
+		draw_line(g->frame, vec2(0, px.y), vec2((g->params.map_width * g->debug_scale), px.y), argb(0, 55, 55, 55));
+		px.y += g->debug_scale;
 	}
-	while (px.x <= WIN_WIDTH)
+	while (px.x < (g->params.map_width * g->debug_scale))
 	{
-		draw_line(g->frame, vec2(px.x, 0), vec2(px.x, WIN_HEIGHT), argb(0, 55, 55, 55));
-		px.x += 100;
+		draw_line(g->frame, vec2(px.x, 0), vec2(px.x, (g->params.map_height * g->debug_scale)), argb(0, 55, 55, 55));
+		px.x += g->debug_scale;
 	}
 }
 
@@ -308,19 +306,19 @@ int	game_loop(void *game)
 		g->player.pos = vec2_add(g->player.pos, vec2_mult(dir, -0.1));
 	draw_fillrect(g->frame, vec2(0, 0), g->frame.size, argb(0, 0, 0, 0));
 	draw_map(g);
-	pos = vec2_mult(g->player.pos, 100);
+	pos = vec2_mult(g->player.pos, g->debug_scale);
 	draw_line(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		vec2_add(vec2_mult(g->player.pos, 100), vec2_mult(dir, 1000)),
+		vec2_mult(g->player.pos, g->debug_scale),
+		vec2_add(vec2_mult(g->player.pos, g->debug_scale), vec2_mult(dir, 1000)),
 		argb(0, 50, 50, 50)
 	);
 	
 	hyp1 = raycast(g->player.pos, g->player.angle);
 	draw_line(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		vec2_add(vec2_mult(g->player.pos, 100), vec2_mult(dir, hyp1 * 100)),
+		vec2_mult(g->player.pos, g->debug_scale),
+		vec2_add(vec2_mult(g->player.pos, g->debug_scale), vec2_mult(dir, hyp1 * g->debug_scale)),
 		argb(0, 0, 255, 0)
 	);
 
@@ -329,7 +327,7 @@ int	game_loop(void *game)
 
 	draw_fillcircle_aa(
 		g->frame,
-		vec2_mult(pos, 100),
+		vec2_mult(pos, g->debug_scale),
 		5,
 		argb(0, 0, 255, 0)
 	);
@@ -337,16 +335,16 @@ int	game_loop(void *game)
 	hyp2 = raycast(pos, g->player.angle);
 	draw_line(
 		g->frame,
-		vec2_mult(pos, 100),
-		vec2_add(vec2_mult(pos, 100), vec2_mult(dir, hyp2 * 100)),
+		vec2_mult(pos, g->debug_scale),
+		vec2_add(vec2_mult(pos, g->debug_scale), vec2_mult(dir, hyp2 * g->debug_scale)),
 		argb(0, 0, 0, 255)
 	);
 
 
 	draw_fillcircle_aa(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		5,
+		vec2_mult(g->player.pos, g->debug_scale),
+		g->debug_scale/5,
 		argb(0, 255, 0, 0)
 	);
 
@@ -427,6 +425,7 @@ int	game_launch(t_game *game)
 	//int		h;
 	//int		w;
 
+	game->debug_scale = (int)min(WIN_WIDTH / game->params.map_width, WIN_HEIGHT / game->params.map_height);
 	game->frame.img = mlx_new_image(game->mlx, WIN_WIDTH, WIN_HEIGHT);
 	if (!game->frame.img)
 		return (ft_error("image initialization failed\n"));

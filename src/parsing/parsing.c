@@ -6,7 +6,7 @@
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/16 13:46:58 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/11 17:44:27 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/14 19:57:36 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -298,6 +298,7 @@ enum e_error parse_map(t_parsing *data)
 {
 	int i;
 	int map_len;
+	int map_width;
 
 	map_len = 0;
 	while(data->lines[data->map_line + (map_len++)]);
@@ -310,9 +311,13 @@ enum e_error parse_map(t_parsing *data)
 		data->params.map[i] = ft_strtrim(data->lines[data->map_line + i], "\n");
 		if (!data->params.map[i])
 			return (ERR_SYS);
+		map_width = ft_strlen(data->params.map[i]);
+		if (map_width > data->params.map_width)
+			data->params.map_width = map_width;
 		i++;
 	}
 	data->params.map[i] = NULL;
+	data->params.map_height = i;
 	return (ERR_NONE);
 }
 
