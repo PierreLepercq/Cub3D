@@ -6,7 +6,7 @@
 /*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/11/23 17:46:08 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/15 19:21:18 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,7 @@
 # include "vector2.h"
 # include "draw.h"
 # include "time_utils.h"
+# include "raycast.h"
 
 # define SUCCESS			1
 # define FAILURE			0

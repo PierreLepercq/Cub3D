@@ -6,16 +6,11 @@
 /*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/11/23 20:35:52 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/15 19:55:57 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "cub3D.h"
-
-//t_vec2f	get_next_hit(t_vec2f pos, t_vec2f dir)
-//{
-//	
-//}
 
 int	wrong_arg_count(void)
 {
@@ -162,81 +157,6 @@ void	draw_cam(t_game *g)
 	}
 }
 
-//t_vec2f	get_next_hit(t_vec2f pos, t_vec2f ray_dir)
-//{
-//	t_vec2f	next;
-//	t_vec2f	sign;
-//	t_vec2f	delta;
-//	t_vec2f	length;
-//
-//	sign = vec2f(0., 0.);
-//	if (ray_dir.x != 0)
-//		sign.x = ray_dir.x / fabsf(ray_dir.x);
-//	if (ray_dir.y != 0)
-//		sign.y = ray_dir.y / fabsf(ray_dir.y);
-//	next = vec2f((int)pos.x + sign.x, (int)pos.y + sign.y);
-//	delta = vec2f(next.x - pos.x, next.y - pos.y);
-//	length.x = fabsf((ray_dir.x / ray_dir.y) * delta.x);
-//	length.y = fabsf((ray_dir.y / ray_dir.x) * delta.y);
-//	printf("SIGN : %f, %f\n", sign.x, sign.y);
-//	printf("NEXT : %f, %f\n", next.x, next.y);
-//	printf("LENGTH : %f, %f\n", length.x, length.y);
-//	if (length.x < length.y)
-//		return (vec2f(delta.x, length.x));
-//	return (vec2f(delta.y, length.y));
-//}
-
-//t_vec2	get_next_cell(t_game *g)
-//{
-//	int16_t	ang;
-//	t_vec2	vec;
-//
-//	ang = g->player.angle % 360;
-//	if (ang < 0)
-//		ang = 360 + ang;
-//	printf("Angle : %i\n", ang);
-//	if (ang == 0)
-//		return (vec2((int)(g->player.pos.x + 1), (int)g->player.pos.y));
-//	if (ang == 180)
-//		return (vec2((int)(g->player.pos.x), (int)g->player.pos.y));
-//	if (ang == 90)
-//		return (vec2((int)g->player.pos.x, (int)(g->player.pos.y + 1)));
-//	if (ang == 270)
-//		return (vec2((int)g->player.pos.x, (int)(g->player.pos.y)));
-//	vec = vec2(1, 1);
-//	if (ang > 180)
-//		vec.y = 0;
-//	if (ang < 270 && ang > 90)
-//		vec.x = 0;
-//	vec = vec2_add(g->player.pos, vec);
-//	return (vec2((int)vec.x, (int)vec.y));
-//}
-
-//t_vec2	angle_to_relative_pos(int16_t ang)
-//{
-//	t_vec2	pos;
-//
-//	ang = ang % 360;
-//	if (ang < 0)
-//		ang = 360 + ang;
-//	pos = vec2(1, 1);
-//	if (ang % 90 == 0)
-//	{
-//		if (ang == 180)
-//			pos.x = -1;
-//		if (ang == 270)
-//			pos.y = -1;
-//	}
-//	else
-//	{
-//		if (ang > 180)
-//			pos.y = -1;
-//		if (ang > 90 && ang < 270)
-//			pos.x = -1;
-//	}
-//	return (pos);
-//}
-
 t_vec2	angle_to_relative_pos(int16_t ang)
 {
 	t_vec2	pos;
@@ -262,7 +182,7 @@ t_vec2	angle_to_relative_pos(int16_t ang)
 
 bool	is_int(float f)
 {
-	return ((int)f == f);
+	return (floorf(f) == f);
 }
 
 t_vec2	get_next_edges(t_vec2 pos, int16_t angle)
@@ -276,7 +196,10 @@ t_vec2	get_next_edges(t_vec2 pos, int16_t angle)
 		edges.x = 0;
 	}
 	if (edges.y == -1 && !is_int(pos.y))
+	{
+		printf("2\n");
 		edges.y = 0;
+	}
 	edges = vec2_add(pos, edges);
 	return (vec2((int)edges.x, (int)edges.y));
 }
@@ -288,28 +211,20 @@ float	min(float a, float b)
 	return (b);
 }
 
-float	raycast(t_vec2 pos, int16_t angle)
-{
-	float	rad;
-	t_vec2	delta;
-
+/*
+	raydir = vec2()
 	angle = angle % 360;
 	if (angle < 0)
 		angle = 360 + angle;
 	rad = angle * (M_PI / 180.);
-	printf("next = ");
-	pvec2(get_next_edges(pos, angle));
-	printf("pos = ");
-	pvec2(pos);
 	delta = vec2_sub(get_next_edges(pos, angle), pos);
-	printf("delta = ");
-	pvec2(delta);
 	if (abs(angle % 180) == 0)
 		return (fabsf(delta.x));
 	if (abs(angle % 180) == 90)
 		return (fabsf(delta.y));
 	return (min(fabsf(delta.x / cosf(rad)), fabsf(delta.y / sinf(rad))));
 }
+*/
 
 /*
 	//pos = vec2_add(g->player.pos, vec2_mult(dir, hyp));
@@ -375,7 +290,7 @@ int	game_loop(void *game)
 	t_vec2	pos;
 	t_vec2	dir;
 	float	hyp1;
-	float	hyp2;
+	//float	hyp2;
 
 	g = game;
 
@@ -384,10 +299,10 @@ int	game_loop(void *game)
 		vec2(0, 0),
 		vec2(WIN_WIDTH, WIN_HEIGHT),
 		argb(0, 0, 0, 0));
-
+		
 	draw_map(g);
 	//draw_cam(g);
-
+	
 	if (g->inputs.left)
 		g->player.angle += 1;
 	//g->player.dir = vec2_rotate(g->player.dir, -0.01);
@@ -415,7 +330,7 @@ int	game_loop(void *game)
 		argb(0, 50, 50, 50)
 	);
 	
-	hyp1 = raycast(g->player.pos, g->player.angle);
+	hyp1 = raycast(g->player.pos, dir, g->map);
 	draw_line(
 		g->frame,
 		vec2_mult(g->player.pos, 100),
@@ -433,6 +348,7 @@ int	game_loop(void *game)
 		argb(0, 0, 255, 0)
 	);
 
+	/*
 	hyp2 = raycast(pos, g->player.angle);
 	draw_line(
 		g->frame,
@@ -448,6 +364,7 @@ int	game_loop(void *game)
 		5,
 		argb(0, 255, 0, 0)
 	);
+	*/
 
 	//draw_fillcircle_aa(
 	//	g->frame,

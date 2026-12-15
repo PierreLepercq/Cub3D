@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: pierre_lepercq <pierre_lepercq@student.    +#+  +:+       +#+         #
+#    By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/08 16:18:19 by plepercq          #+#    #+#              #
-#    Updated: 2026/11/01 19:49:52 by pierre_lepe      ###   ########.fr        #
+#    Updated: 2026/12/15 19:30:45 by plepercq         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -59,7 +59,7 @@ fclean:
 	@$(RM) -vf $(NAME) $(LOG_FILE)
 	@$(RM) -vf $(OBJS)
 	@$(RM) -vdrf $(DIR_OBJ)
-	# @$(RM) -vrf $(MLX_DIR)
+	@$(RM) -vrf $(MLX_DIR)
 	@echo -e "- ${_GREEN}Full clean${_END}\n"
 
 re: fclean all
