@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   flood_fill.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
+/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:36:02 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/18 17:15:19 by lucas            ###   ########.fr       */
+/*   Updated: 2026/12/18 17:43:44 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,17 +71,18 @@ void	flood_fill(char **map, t_params *params, int x, int y)
 // 	return (0);
 // }
 
-enum e_error	check_solvable(t_game *game)
-{
-	char	**map_copy;
-	int		unsolvable;
-
-	map_copy = copy_map(&game->params);
-	if (!map_copy)
-		return (ERR_SYS);
-	flood_fill(map_copy, &game->params,
-		(int)game->player.pos.x, (int)game->player.pos.y);
-	unsolvable = check_fill(map_copy);
-	ft_free_tab(map_copy);
-	return (unsolvable);
-}
+//enum e_error	check_solvable(t_game *game)
+//{
+//	char	**map_copy;
+//	int		unsolvable;
+//
+//	map_copy = copy_map(&game->params);
+//	if (!map_copy)
+//		return (ERR_SYS);
+//	flood_fill(map_copy, &game->params,
+//		(int)game->player.pos.x, (int)game->player.pos.y);
+//	//unsolvable = check_fill(map_copy);
+//	unsolvable = 0;
+//	ft_free_tab(map_copy);
+//	return (unsolvable);
+//}
