@@ -6,7 +6,7 @@
 /*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:25:23 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/18 16:07:21 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/18 16:10:14 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,9 @@
 # include <stddef.h>
 # include <stdio.h>
 # include <stdlib.h>
+# include <fcntl.h>
+# include <string.h>
+# include <errno.h>
 
 // mlx cloned by Makefile from official 42 repo: https://github.com/42Paris/minilibx-linux
 # include <mlx.h>
@@ -28,11 +31,14 @@
 
 # include <mlx.h>
 
+# include "utils.h"
 # include "color.h"
 # include "vector2.h"
 # include "draw.h"
 # include "time_utils.h"
 # include "raycast.h"
+# include "parsing.h"
+# include "error.h"
 
 # define SUCCESS			1
 # define FAILURE			0
@@ -50,40 +56,30 @@
 # define WIN_TITLE			"Cub3D"
 
 # define VELOCITY			2.0
-
 # define ON_KEYDOWN			2
 # define ON_KEYUP			3
 
-# define MAP				"1111111111\
-1100000001\
-1000000001\
-1000000001\
-1000000001\
-1000000001\
-1000000001\
-1000001001\
-1000001001\
-1111111111"
+# define FILENAME_EXTENSION ".cub"
+# define CHARS				"01NSWE"
+# define MAP				"1111111111\n\
+							 1000000001\n\
+							 1000000001\n\
+							 1000000001\n\
+							 1000000001\n\
+							 1000000001\n\
+							 1111111111"
 
-typedef struct s_params
-{
-	char	*map;
-	char	*floor;
-	char	*ceiling;
-	char	*wall_n;
-	char	*wall_s;
-	char	*wall_w;
-	char	*wall_e;
+// typedef struct s_params
+// {
+// 	char	*map;
+// 	char	*floor;
+// 	char	*ceiling;
+// 	char	*wall_n;
+// 	char	*wall_s;
+// 	char	*wall_w;
+// 	char	*wall_e;
 
-}	t_params;
-
-typedef struct s_texture
-{
-	char		*path;
-	void		*img;
-	int			height;
-	int			width;
-}				t_texture;
+// }	t_params;
 
 typedef struct s_player
 {
@@ -108,28 +104,15 @@ typedef struct s_game
 	void		*mlx;
 	void		*mlx_win;
 	int			win;
-	char		**map;
-	char		*floor;
-	char		*ceiling;
-	char		*wall_n;
-	char		*wall_s;
-	char		*wall_w;
-	char		*wall_e;
-	char		**textures;
+	int			debug_scale;
+	t_params	params;
 	t_player	player;
 	t_frame		frame;
 	t_inputs	inputs;
 }	t_game;
 
-//	UTILS
-size_t	ft_strlen(const char *s);
-void	ft_putstr_fd(int fd, const char *s);
-void	*ft_memset(void *s, int c, size_t n);
-void	ft_bzero(void *s, size_t n);
-int		ft_error(char *str);
-
-//	PARAMS PARSER
-int	load_game_params(t_params *params, char *file_path);
-int	free_game_params(t_params *params);
+void ft_free_texture(void *mlx, t_texture *texture);
+void ft_free_param(void *mlx, t_params *param);
+void ft_free_game(t_game *game);
 
 #endif

@@ -1,0 +1,32 @@
+Revue de parsing.c — 2026-12-11 (mise à jour après tes fixes)
+
+CORRIGÉ
+- check_double (>=), retour de ft_strtrim testé, map terminée par NULL, typo ERR_EMPTY_PATH, include en double,
+  ft_skip_spaces redondant dans parse_identifier.
+
+PROPRIÉTÉ (à garder en tête pour la grosse fonction de nettoyage)
+- Le design « tout remonte en enum, un seul nettoyage en haut » tient, à condition que chaque pointeur de t_parsing soit
+  toujours soit NULL, soit un tableau terminé par NULL.
+- file_to_tab casse cette règle : si le 2e open échoue, data->lines est un tableau malloc NON initialisé
+  -> ft_free_tab dessus dans le nettoyage = free sur des adresses au hasard (crash).
+- Les autres chemins la respectent : fill_lines met NULL à la case qui échoue, parse_map aussi via ft_strtrim.
+- check_double fait toujours doublon avec les tests ERR_DOUBLE de parse_identifier / parse_color.
+- La map n'est pas encore validée (map_check.c / flood_fill.c sont du so_long commenté).
+
+BUGS
+- Couleurs : « ,1,2,3 » et « 1,,2,3 » acceptés comme 1,2,3 (champs vides non refusés).
+- Débordement ft_atoi : « C 4294967296,2,3 » accepté, donne r = 0. Limiter le nombre de chiffres par composante.
+- check_rgb_format : tmp < 0 impossible (que des chiffres) ; ft_atoi rappelé ensuite pour argb.
+- get_index : identifiant en toute fin de fichier sans '\n' (« F » seul) -> ERR_UNKN au lieu d'une erreur de valeur.
+- Ligne vide au milieu de la map acceptée (le checklist dit erreur).
+- check_extension jamais appelée.
+
+HEADERS
+- parsing.h utilise enum e_error, t_color et bool sans inclure error.h / color.h / stdbool.h, et est inclus avant error.h
+  dans cub3D.h.
+- print_error : paramètre sans nom (refusé avant C23), pas encore de table de messages.
+
+COSMÉTIQUE
+- parse_map : map_len compte déjà la case NULL (post-incrément), le « + 1 » du malloc alloue une case de trop.
+- Commentaires périmés en bas de parsing.c.
+- tests/main.c : ft_bzero en double.

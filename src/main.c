@@ -6,7 +6,7 @@
 /*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/18 16:07:32 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/18 16:12:55 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ int	load_params_failed(char *game_file)
 
 // ------------------------------------
 
-int	game_exit(t_game *game)
+int	game_exit(t_game *game) // to be deprecated see ft_free_game in ft_free.c
 {
 	if (game->frame.img)
 		mlx_destroy_image(game->mlx,game->frame.img);
@@ -67,32 +67,30 @@ void	rotate(t_game *g, int angle)
 
 void	draw_map(t_game *g)
 {
-	int		ch;
 	t_vec2	px;
 
 	px = vec2(0, 0);
-	while (px.y <= WIN_HEIGHT)
+	while (px.y < (g->params.map_height * g->debug_scale))
 	{
 		px.x = 0;
-		while (px.x <= WIN_WIDTH)
+		while (px.x < (g->params.map_width * g->debug_scale))
 		{
-			ch = (int)(px.y / 100) * (WIN_WIDTH / 100) + (int)(px.x / 100);
-			if (MAP[ch] == '1')
-				draw_pixel(g->frame, px, argb(0, 255, 255, 255)); 
+			if (g->params.map[(int)(px.y / g->debug_scale)][(int)(px.x / g->debug_scale)] == '1')
+				draw_pixel(g->frame, px, argb(100, 255, 255, 255));
 			px.x++;
 		}
 		px.y++;
 	}
-	px = vec2(100, 100);
-	while (px.y <= WIN_HEIGHT)
+	px = vec2(g->debug_scale, g->debug_scale);
+	while (px.y < (g->params.map_height * g->debug_scale))
 	{
-		draw_line(g->frame, vec2(0, px.y), vec2(WIN_WIDTH, px.y), argb(0, 55, 55, 55));
-		px.y += 100;
+		draw_line(g->frame, vec2(0, px.y), vec2((g->params.map_width * g->debug_scale), px.y), argb(0, 55, 55, 55));
+		px.y += g->debug_scale;
 	}
-	while (px.x <= WIN_WIDTH)
+	while (px.x < (g->params.map_width * g->debug_scale))
 	{
-		draw_line(g->frame, vec2(px.x, 0), vec2(px.x, WIN_HEIGHT), argb(0, 55, 55, 55));
-		px.x += 100;
+		draw_line(g->frame, vec2(px.x, 0), vec2(px.x, (g->params.map_height * g->debug_scale)), argb(0, 55, 55, 55));
+		px.x += g->debug_scale;
 	}
 }
 
@@ -322,19 +320,19 @@ int	game_loop(void *game)
 		g->player.pos = vec2_add(g->player.pos, vec2_mult(dir, -0.1));
 	
 	draw_map(g);
-	pos = vec2_mult(g->player.pos, 100);
+	pos = vec2_mult(g->player.pos, g->debug_scale);
 	draw_line(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		vec2_add(vec2_mult(g->player.pos, 100), vec2_mult(dir, 1000)),
+		vec2_mult(g->player.pos, g->debug_scale),
+		vec2_add(vec2_mult(g->player.pos, g->debug_scale), vec2_mult(dir, 1000)),
 		argb(0, 50, 50, 50)
 	);
 	
 	hyp1 = raycast(g->player.pos, dir, g->map);
 	draw_line(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		vec2_add(vec2_mult(g->player.pos, 100), vec2_mult(dir, hyp1 * 100)),
+		vec2_mult(g->player.pos, g->debug_scale),
+		vec2_add(vec2_mult(g->player.pos, g->debug_scale), vec2_mult(dir, hyp1 * g->debug_scale)),
 		argb(0, 0, 255, 0)
 	);
 
@@ -343,7 +341,7 @@ int	game_loop(void *game)
 
 	draw_fillcircle_aa(
 		g->frame,
-		vec2_mult(pos, 100),
+		vec2_mult(pos, g->debug_scale),
 		5,
 		argb(0, 0, 255, 0)
 	);
@@ -352,16 +350,16 @@ int	game_loop(void *game)
 	hyp2 = raycast(pos, g->player.angle);
 	draw_line(
 		g->frame,
-		vec2_mult(pos, 100),
-		vec2_add(vec2_mult(pos, 100), vec2_mult(dir, hyp2 * 100)),
+		vec2_mult(pos, g->debug_scale),
+		vec2_add(vec2_mult(pos, g->debug_scale), vec2_mult(dir, hyp2 * g->debug_scale)),
 		argb(0, 0, 0, 255)
 	);
 
 
 	draw_fillcircle_aa(
 		g->frame,
-		vec2_mult(g->player.pos, 100),
-		5,
+		vec2_mult(g->player.pos, g->debug_scale),
+		g->debug_scale/5,
 		argb(0, 255, 0, 0)
 	);
 	*/
@@ -425,18 +423,16 @@ int	mlx_window_init(t_game *game)
 	return (SUCCESS);
 }
 
-int	game_init(t_game *game, char *file_path)
+enum e_error game_init(t_game *game, t_parsing *data)
 {
-	(void)file_path;
 	ft_bzero(game, sizeof(t_game));
 	game->mlx = mlx_init();
 	if (!game->mlx)
-		return (ft_error("mlx initialization failed\n"));
+		return (ERR_MLX);
 	game->player.pos = vec2(4, 4);
 	game->player.dir = vec2(1, 0);
-	
-	game->player.angle = 0;
-	//game->map = ft_split(MAP);
+	game->player.angle = -90;
+	game->params = data->params;
 	return (mlx_window_init(game));
 }
 
@@ -446,6 +442,7 @@ int	game_launch(t_game *game)
 	//int		h;
 	//int		w;
 
+	game->debug_scale = (int)min(WIN_WIDTH / game->params.map_width, WIN_HEIGHT / game->params.map_height);
 	game->frame.img = mlx_new_image(game->mlx, WIN_WIDTH, WIN_HEIGHT);
 	if (!game->frame.img)
 		return (ft_error("image initialization failed\n"));
@@ -461,15 +458,20 @@ int	game_launch(t_game *game)
 
 int	main(int argc, char **argv)
 {
+	t_parsing data;
 	t_game		game;
+	enum e_error err;
 
 	(void)argc;
 	//if (argc != 2)
 	//	return (wrong_arg_count(argc));
 	//if (!load_game_params(g, argv[1]))
 	//	return (load_params_failed(argv[1]));
-
-	if (game_init(&game, argv[1]))
+    ft_bzero(&data, sizeof(data));
+	err = parse_file(argv[1], &data);
+	if (err)
+		return (0);
+	if (game_init(&game, &data))
 	{
 		//get_next_hit(vec2f(0, 0), vec2f(1, 2));
 		game_launch(&game);

@@ -1,18 +1,28 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_bzero.c                                         :+:      :+:    :+:   */
+/*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/19 19:58:23 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/10/19 19:58:36 by llepesqu         ###   ########.fr       */
+/*   Created: 2026/11/05 17:13:20 by llepesqu          #+#    #+#             */
+/*   Updated: 2026/12/02 20:23:30 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "cub3D.h"
+#ifndef UTILS_H
+#define UTILS_H
 
-void	ft_bzero(void *s, size_t n)
-{
-	ft_memset(s, 0, n);
-}
+// Standard C Libraries
+// # include <unistd.h>
+// # include <stdbool.h>
+// # include <stddef.h>
+// # include <stdio.h>
+// # include <stdlib.h>
+
+bool	ft_error(char *str);
+void	ft_puterror(int condition, char *msg);
+char	*ft_skip_spaces(char *str);
+
+
+#endif
