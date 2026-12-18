@@ -1,19 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   game_data.c                                        :+:      :+:    :+:   */
+/*   ft_error.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
+/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/08 17:26:15 by plepercq          #+#    #+#             */
-/*   Updated: 2026/10/08 17:33:22 by plepercq         ###   ########.fr       */
+/*   Created: 2026/10/19 20:33:50 by llepesqu          #+#    #+#             */
+/*   Updated: 2026/10/19 20:34:00 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "cub3D.h"
 
-void	init_game_data(t_game *game)
+int ft_error(char *str)
 {
-	game->map = NULL;
-	game->textures = NULL;
+	ft_putstr_fd(STDERR_FILENO,"Error\n");
+	ft_putstr_fd(STDERR_FILENO,str);
+	return (FAILURE);
 }

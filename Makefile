@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+         #
+#    By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/08 16:18:19 by plepercq          #+#    #+#              #
-#    Updated: 2026/10/12 18:53:17 by llepesqu         ###   ########.fr        #
+#    Updated: 2026/12/15 19:30:45 by plepercq         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -27,24 +27,22 @@ _WHITE	= \x1b[37m
 #	Program variables
 NAME 		= cub3D
 CC			= gcc
-CFLAGS		= -Wall -Werror -Wextra
+CFLAGS		= -Wall -Wextra -Werror -std=gnu17
 
 DIR_SRC		= src
 DIR_OBJ		= obj
 DIR_INC		= include
 
-FILES		= main
-
-SRCS		= $(addprefix $(DIR_SRC)/, $(addsuffix .c, $(FILES)))
-OBJS		= $(addprefix $(DIR_OBJ)/, $(addsuffix .o, $(FILES)))
+SRCS		= $(shell find $(DIR_SRC) -name '*.c')
+OBJS		= $(patsubst $(DIR_SRC)%.c, $(DIR_OBJ)%.o, $(SRCS))
 INCS 		= -I $(DIR_INC) -I $(MLX_DIR)
-LINKS		=
+LINKS		= $(MLX_FLAGS) -lm
 
-MLX_DIR     = minilibx-linux
-MLX_URL     = https://github.com/42Paris/minilibx-linux
+MLX_DIR     = mlx
+MLX_URL     = https://github.com/42paris/minilibx-linux.git
 MLX_FLAGS   = -L$(MLX_DIR) -lmlx -lX11 -lXext
 
-CMD_TEST	= ./$(NAME) ./themes/doom.cub
+CMD_TEST	= ./$(NAME)
 LOG_FILE	= logs
 
 #	Rules
@@ -59,9 +57,10 @@ clean:
 
 fclean:
 	@$(RM) -vf $(NAME) $(LOG_FILE)
-	@$(RM) -vdf $(OBJS) $(DIR_OBJ)
-	@echo -e "- ${_GREEN}Full clean${_END}\n"
+	@$(RM) -vf $(OBJS)
+	@$(RM) -vdrf $(DIR_OBJ)
 	@$(RM) -vrf $(MLX_DIR)
+	@echo -e "- ${_GREEN}Full clean${_END}\n"
 
 re: fclean all
 
@@ -73,7 +72,8 @@ test: fclean $(NAME)
 	@echo -e "> ${_GREEN}Program name ${_WHITE}: ${_BOLD}$(NAME)${_END}\n"
 	@echo -e "- ${_BOLD}${_PURPLE}Test ${_END}: $(CMD_TEST)"
 	@$(RM) -f vgcore.*
-	@valgrind -q $(CMD_TEST) 2>&1 | tee $(LOG_FILE)
+	# @valgrind -q $(CMD_TEST) 2>&1 | tee $(LOG_FILE)
+	$(CMD_TEST)
 
 $(NAME): $(OBJS)
 	@echo -e "- ${_CYAN}compilation and assembly ${_WHITE}: ${_GREEN}OK${_END}\n"
