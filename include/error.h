@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   error.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
+/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 18:37:22 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/11 17:36:07 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/18 17:04:40 by lucas            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,7 @@ enum e_error { // TO EXTEND
     ERR_COL_2,//ft_error("Not a rgb format: more or less than 3 colors specified"), 
     ERR_COL_3,//ft_error("Not a rgb format: must be {[0;255],[0;255],[0;255]}"), 
     ERR_NO_MAP,
+    ERR_MAP,
     ERR_NO_PARAM,
     ERR_MLX
 };

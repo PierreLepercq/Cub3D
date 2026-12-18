@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   flood_fill.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
+/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:36:02 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/11/27 18:58:19 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/18 17:15:19 by lucas            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,43 +18,44 @@
 // → on appelle récursivement dans les 4 directions (haut, bas, gauche, droite)
 // → à la fin on vérifie que toutes les cases accessibles ont été visitées
 
-// char	**copy_map(t_game *game)
-// {
-// 	char	**cpy;
-// 	int		i;
+char	**copy_map(t_params *params)
+{
+	char	**cpy;
+	int		i;
 
-// 	i = 0;
-// 	cpy = malloc(sizeof(char *) * (game->height + 1));
-// 	if (!cpy)
-// 		return (NULL);
-// 	while (i < game->height)
-// 	{
-// 		cpy[i] = ft_strdup(game->map[i]);
-// 		if (!cpy[i])
-// 		{
-// 			while (i > 0)
-// 				free(cpy[--i]);
-// 			free(cpy);
-// 			return (NULL);
-// 		}
-// 		i++;
-// 	}
-// 	cpy[i] = NULL;
-// 	return (cpy);
-// }
+	i = 0;
+	cpy = malloc(sizeof(char *) * (params->map_height + 1));
+	if (!cpy)
+		return (NULL);
+	while (i < params->map_height)
+	{
+		cpy[i] = ft_strdup(params->map[i]);
+		if (!cpy[i])
+		{
+			while (i > 0)
+				free(cpy[--i]);
+			free(cpy);
+			return (NULL);
+		}
+		i++;
+	}
+	cpy[i] = NULL;
+	return (cpy);
+}
 
-// void	flood_fill(char **map, t_game *game, int x, int y)
-// {
-// 	if (x < 0 || y < 0 || x >= game->height || y >= game->width)
-// 		return ;
-// 	if (map[x][y] == '1' || map[x][y] == 'V')
-// 		return ;
-// 	map[x][y] = 'V';
-// 	flood_fill(map, game, x + 1, y);
-// 	flood_fill(map, game, x, y + 1);
-// 	flood_fill(map, game, x - 1, y);
-// 	flood_fill(map, game, x, y - 1);
-// }
+// PADDING a faire, flood_fill doit retourner error si je reach un espace depuis le joueur
+void	flood_fill(char **map, t_params *params, int x, int y)
+{
+	if (x < 0 || y < 0 || y >= params->map_height || x >= params->map_width)
+		return ;
+	if (map[y][x] == '1' || map[y][x] == 'V')
+		return ;
+	map[y][x] = 'V';
+	flood_fill(map, params, x + 1, y);
+	flood_fill(map, params, x, y + 1);
+	flood_fill(map, params, x - 1, y);
+	flood_fill(map, params, x, y - 1);
+}
 
 // int	check_fill(char **map)
 // {
@@ -70,15 +71,17 @@
 // 	return (0);
 // }
 
-// void	check_solvable(t_game *game)
-// {
-// 	char	**map_copy;
-// 	int		unsolvable;
+enum e_error	check_solvable(t_game *game)
+{
+	char	**map_copy;
+	int		unsolvable;
 
-// 	map_copy = copy_map(game);
-// 	ft_puterror_game(!map_copy, "Malloc failed", game);
-// 	flood_fill(map_copy, game, game->player_x, game->player_y);
-// 	unsolvable = check_fill(map_copy);
-// 	ft_free_map(map_copy);
-// 	ft_puterror_game(unsolvable, "Map unsolvable", game);
-// }
+	map_copy = copy_map(&game->params);
+	if (!map_copy)
+		return (ERR_SYS);
+	flood_fill(map_copy, &game->params,
+		(int)game->player.pos.x, (int)game->player.pos.y);
+	unsolvable = check_fill(map_copy);
+	ft_free_tab(map_copy);
+	return (unsolvable);
+}

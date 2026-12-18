@@ -3,27 +3,27 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
+/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/18 16:12:55 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/18 16:32:39 by lucas            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "cub3D.h"
 
-int	wrong_arg_count(void)
-{
-	return(ft_error("Incorrect number of arguments (expected 2)\nUsage : ./cub3D scene_description_file\n"));
-}
+// int	wrong_arg_count(void)
+// {
+// 	return(ft_error("Incorrect number of arguments (expected 2)\nUsage : ./cub3D scene_description_file\n"));
+// }
 
-int	load_params_failed(char *game_file)
-{
-	ft_error("Failed to load game parameters from file : ");
-	ft_putstr_fd(2, game_file);
-	ft_putstr_fd(2, "\n");
-	return (2);
-}
+// int	load_params_failed(char *game_file)
+// {
+// 	ft_error("Failed to load game parameters from file : ");
+// 	ft_putstr_fd(2, game_file);
+// 	ft_putstr_fd(2, "\n");
+// 	return (2);
+// }
 
 // ------------------------------------
 
@@ -328,7 +328,7 @@ int	game_loop(void *game)
 		argb(0, 50, 50, 50)
 	);
 	
-	hyp1 = raycast(g->player.pos, dir, g->map);
+	hyp1 = raycast(g->player.pos, dir, g->params.map);
 	draw_line(
 		g->frame,
 		vec2_mult(g->player.pos, g->debug_scale),
