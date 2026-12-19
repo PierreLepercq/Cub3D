@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   flood_fill.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
+/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:36:02 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/19 04:36:41 by lucas            ###   ########.fr       */
+/*   Updated: 2026/12/19 20:56:06 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,20 @@
 // → sinon on marque la case comme visitée
 // → on appelle récursivement dans les 4 directions (haut, bas, gauche, droite)
 // → à la fin on vérifie que toutes les cases accessibles ont été visitées
+char *padding(char *line, int map_width)
+{
+	int len;
+	char *buff;
+	
+	len = ft_strlen(line);
+	buff = malloc(sizeof(char) * (map_width + 1));
+	if (!buff)
+		return (NULL);
+	ft_memcpy(buff, line, len);
+	ft_memset(buff + len, ' ', map_width - len);
+	buff[map_width] = '\0';
+	return (buff);
+}
 
 char	**copy_map(t_params *params)
 {
@@ -29,7 +43,7 @@ char	**copy_map(t_params *params)
 		return (NULL);
 	while (i < params->map_height)
 	{
-		cpy[i] = ft_strdup(params->map[i]);
+		cpy[i] = padding(params->map[i], params->map_width);
 		if (!cpy[i])
 		{
 			while (i > 0)
@@ -43,7 +57,6 @@ char	**copy_map(t_params *params)
 	return (cpy);
 }
 
-// PADDING a faire, flood_fill doit retourner error si je reach un espace depuis le joueur
 int	flood_fill(char **map, t_params *params, int x, int y)
 {
 	if (x < 0 || y < 0 || y >= params->map_height || x >= params->map_width || map[y][x] == ' ')
@@ -57,32 +70,18 @@ int	flood_fill(char **map, t_params *params, int x, int y)
 		flood_fill(map, params, x, y - 1));
 }
 
-// int	check_fill(char **map)
-// {
-// 	int	i;
+enum e_error	check_solvable(t_game *game)
+{
+	char	**map_copy;
+	int		unsolvable;
 
-// 	i = 0;
-// 	while (map[i])
-// 	{
-// 		if (ft_strchr(map[i], 'E') || ft_strchr(map[i], 'C'))
-// 			return (1);
-// 		i++;
-// 	}
-// 	return (0);
-// }
-
-//enum e_error	check_solvable(t_game *game)
-//{
-//	char	**map_copy;
-//	int		unsolvable;
-//
-//	map_copy = copy_map(&game->params);
-//	if (!map_copy)
-//		return (ERR_SYS);
-//	flood_fill(map_copy, &game->params,
-//		(int)game->player.pos.x, (int)game->player.pos.y);
-//	//unsolvable = check_fill(map_copy);
-//	unsolvable = 0;
-//	ft_free_tab(map_copy);
-//	return (unsolvable);
-//}
+	map_copy = copy_map(&game->params);
+	if (!map_copy)
+		return (ERR_SYS);
+	unsolvable = flood_fill(map_copy, &game->params,
+		(int)game->player.pos.x, (int)game->player.pos.y);
+	ft_free_tab(map_copy);
+	if (unsolvable)
+		return (ERR_MAP);
+	return (ERR_NONE);
+}

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
+/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/18 16:32:39 by lucas            ###   ########.fr       */
+/*   Updated: 2026/12/19 19:41:04 by llepesqu         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -470,7 +470,10 @@ int	main(int argc, char **argv)
     ft_bzero(&data, sizeof(data));
 	err = parse_file(argv[1], &data);
 	if (err)
+	{
+		printf("%i\n", err);
 		return (0);
+	}
 	if (game_init(&game, &data))
 	{
 		//get_next_hit(vec2f(0, 0), vec2f(1, 2));
