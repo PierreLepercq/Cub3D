@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   flood_fill.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
+/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/24 15:36:02 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/18 17:43:44 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/19 04:36:41 by lucas            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,17 +44,17 @@ char	**copy_map(t_params *params)
 }
 
 // PADDING a faire, flood_fill doit retourner error si je reach un espace depuis le joueur
-void	flood_fill(char **map, t_params *params, int x, int y)
+int	flood_fill(char **map, t_params *params, int x, int y)
 {
-	if (x < 0 || y < 0 || y >= params->map_height || x >= params->map_width)
-		return ;
+	if (x < 0 || y < 0 || y >= params->map_height || x >= params->map_width || map[y][x] == ' ')
+		return (1);
 	if (map[y][x] == '1' || map[y][x] == 'V')
-		return ;
+		return (0);
 	map[y][x] = 'V';
-	flood_fill(map, params, x + 1, y);
-	flood_fill(map, params, x, y + 1);
-	flood_fill(map, params, x - 1, y);
-	flood_fill(map, params, x, y - 1);
+	return (flood_fill(map, params, x + 1, y) || 
+		flood_fill(map, params, x, y + 1) ||
+		flood_fill(map, params, x - 1, y) ||
+		flood_fill(map, params, x, y - 1));
 }
 
 // int	check_fill(char **map)
