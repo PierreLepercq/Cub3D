@@ -6,7 +6,7 @@
 #    By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/08 16:18:19 by plepercq          #+#    #+#              #
-#    Updated: 2026/12/18 16:09:46 by plepercq         ###   ########.fr        #
+#    Updated: 2026/12/23 16:54:50 by plepercq         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -42,7 +42,7 @@ MLX_DIR     = minilibx-linux
 MLX_URL     = https://github.com/42paris/minilibx-linux.git
 MLX_FLAGS   = -L$(MLX_DIR) -lmlx -lX11 -lXext
 
-CMD_TEST	= ./$(NAME)
+CMD_TEST	= ./$(NAME) ./themes/doom.cub
 LOG_FILE	= logs
 
 UNIT_TEST	= unitbin
@@ -63,7 +63,7 @@ fclean:
 	@$(RM) -vf $(NAME) $(UNIT_TEST) $(LOG_FILE)
 	@$(RM) -vf $(OBJS)
 	@$(RM) -vdrf $(DIR_OBJ)
-	@$(RM) -vrf $(MLX_DIR)
+	# @$(RM) -vrf $(MLX_DIR)
 	@echo -e "- ${_GREEN}Full clean${_END}\n"
 
 re: fclean all
@@ -75,7 +75,7 @@ test: fclean $(NAME)
 	@echo -e "- ${_CYAN}link ${_WHITE}: ${_GREEN}OK${_END}\n"
 	@echo -e "> ${_GREEN}Program name ${_WHITE}: ${_BOLD}$(NAME)${_END}\n"
 	@echo -e "- ${_BOLD}${_PURPLE}Test ${_END}: $(CMD_TEST)"
-	@$(RM) -f vgcore.*
+	# @$(RM) -f vgcore.*
 	# @valgrind -q $(CMD_TEST) 2>&1 | tee $(LOG_FILE)
 	$(CMD_TEST)
 
@@ -87,7 +87,6 @@ unit: $(MLX_DIR) $(NAME)
 	@$(RM) -f vgcore.*
 	@valgrind -q $(CMD_UNIT) 2>&1 | tee $(LOG_FILE)
 	$(CMD_UNIT)
-
 
 $(NAME): $(OBJS)
 	@echo -e "- ${_CYAN}compilation and assembly ${_WHITE}: ${_GREEN}OK${_END}\n"

@@ -6,7 +6,7 @@
 /*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 17:47:09 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/15 19:55:33 by plepercq         ###   ########.fr       */
+/*   Updated: 2026/12/23 15:04:48 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ void	rc_dda(t_rc_data *rc_ptr, char **map)
 			rc.cell.y += rc.step.y;
 			rc.axis_hit = 1;
 		}
-		if (map[(int)rc.cell.y][(int)rc.cell.x] > 0)
+		if (map[(int)rc.cell.y][(int)rc.cell.x] > '0')
 			is_wall = 1;
 	}
 }

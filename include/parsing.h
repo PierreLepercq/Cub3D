@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parsing.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: llepesqu <llepesqu@student.42.fr>          +#+  +:+       +#+        */
+/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 17:10:13 by llepesqu          #+#    #+#             */
-/*   Updated: 2026/12/14 19:47:46 by llepesqu         ###   ########.fr       */
+/*   Updated: 2026/12/23 17:22:44 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,9 +59,9 @@ typedef struct s_params
 
 typedef struct s_parsing
 {
-    char **lines;
-    t_params params;
-    int map_line;
+    char 		**lines;
+    t_params 	params;
+    int 		map_line;
 } t_parsing;
 
 enum e_error parse_file(char *file, t_parsing *data);

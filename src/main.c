@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucas <lucas@student.42.fr>                +#+  +:+       +#+        */
+/*   By: plepercq <plepercq@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/08 16:16:00 by plepercq          #+#    #+#             */
-/*   Updated: 2026/12/18 16:32:39 by lucas            ###   ########.fr       */
+/*   Updated: 2026/12/23 17:19:58 by plepercq         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -337,7 +337,7 @@ int	game_loop(void *game)
 	);
 
 	pos = vec2_add(g->player.pos, vec2_mult(dir, hyp1));
-	pvec2(pos);
+	//pvec2(pos);
 
 	draw_fillcircle_aa(
 		g->frame,
@@ -442,6 +442,7 @@ int	game_launch(t_game *game)
 	//int		h;
 	//int		w;
 
+	printf("COUCOU\n");
 	game->debug_scale = (int)min(WIN_WIDTH / game->params.map_width, WIN_HEIGHT / game->params.map_height);
 	game->frame.img = mlx_new_image(game->mlx, WIN_WIDTH, WIN_HEIGHT);
 	if (!game->frame.img)
@@ -458,9 +459,9 @@ int	game_launch(t_game *game)
 
 int	main(int argc, char **argv)
 {
-	t_parsing data;
-	t_game		game;
-	enum e_error err;
+	t_parsing		data;
+	t_game			game;
+	enum e_error 	err;
 
 	(void)argc;
 	//if (argc != 2)
@@ -470,12 +471,15 @@ int	main(int argc, char **argv)
     ft_bzero(&data, sizeof(data));
 	err = parse_file(argv[1], &data);
 	if (err)
+	{
+		printf("ERROR PARSING : %i\n", err);
 		return (0);
+	}
 	if (game_init(&game, &data))
 	{
 		//get_next_hit(vec2f(0, 0), vec2f(1, 2));
 		game_launch(&game);
-	}	
+	}
 	game_exit(&game);
 	return (0);
 }
